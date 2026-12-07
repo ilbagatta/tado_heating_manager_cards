@@ -15,7 +15,7 @@
  * © 2026 ilbagatta — SPDX-License-Identifier: GPL-3.0-or-later
  * https://github.com/ilbagatta/tado_heating_manager_cards
  */
-const THM_CARDS_VERSION = "2.28.3";
+const THM_CARDS_VERSION = "2.28.4";
 // Pagina dell'integrazione (per aggiungere le stanze): navigazione interna del frontend di HA.
 const THM_CONFIG_PATH = "/config/integrations/integration/tado_heating_manager";
 const thmOpenConfig = () => {
@@ -1833,9 +1833,10 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           .act:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
           .act .ic { width: 28px; height: 28px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
             background: rgba(var(--c), .22); color: rgb(var(--c)); --mdc-icon-size: 16px; transition: all .3s ease; }
-          .act .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-          .act .n { font-size: 12px; font-weight: 600; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .act .w { font-size: 10.5px; color: var(--secondary-text-color); line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          /* nome e ultima attivazione sulla stessa riga, accostati a sinistra; se non c'e' posto si accorcia l'ora */
+          .act .tx { flex: 1; min-width: 0; display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
+          .act .n { flex: none; font-size: 12px; font-weight: 600; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .act .w { flex: 0 1 auto; min-width: 0; font-size: 10.5px; color: var(--secondary-text-color); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .act.on { border-color: rgba(var(--c), .75);
             background: radial-gradient(120% 90% at 50% 100%, rgba(var(--c), .38), rgba(var(--c), 0) 75%), rgba(var(--c), .08); }
           .act.on .ic { background: rgb(var(--c)); color: #fff; box-shadow: 0 0 0 3px rgba(var(--c), .18); animation: hs-pulse 1.8s ease-in-out infinite; }
