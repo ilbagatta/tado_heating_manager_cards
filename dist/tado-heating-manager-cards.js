@@ -15,7 +15,7 @@
  * © 2026 ilbagatta — SPDX-License-Identifier: GPL-3.0-or-later
  * https://github.com/ilbagatta/tado_heating_manager_cards
  */
-const THM_CARDS_VERSION = "2.28.1";
+const THM_CARDS_VERSION = "2.28.2";
 // Pagina dell'integrazione (per aggiungere le stanze): navigazione interna del frontend di HA.
 const THM_CONFIG_PATH = "/config/integrations/integration/tado_heating_manager";
 const thmOpenConfig = () => {
@@ -1822,21 +1822,21 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           .q { flex: 1; min-width: 0; }
           /* tasti in fondo: tutti su una riga, colorati ognuno col suo colore (--c = r,g,b) */
           .acts { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
-          .act { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; min-width: 0;
-            padding: 10px 6px 9px; border-radius: 14px; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
+          .act { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0;
+            padding: 7px 6px 6px; border-radius: 12px; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
             background: rgba(128,128,128,.10); border: 1.5px solid transparent;
             transition: border-color .3s ease, background-color .2s ease, transform .1s ease; }
           /* spento: fondo neutro come i riquadri delle stanze, colore solo nell'icona; acceso: tutto colorato */
           .act:hover { background-color: rgba(128,128,128,.16); border-color: rgba(var(--c), .35); }
           .act:active { transform: scale(.97); }
           .act:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-          .act .ic { width: 34px; height: 34px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
-            background: rgba(var(--c), .22); color: rgb(var(--c)); --mdc-icon-size: 19px; transition: all .3s ease; }
-          .act .n { font-size: 12.5px; font-weight: 600; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .act .w { font-size: 11px; color: var(--secondary-text-color); line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .act .ic { width: 28px; height: 28px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+            background: rgba(var(--c), .22); color: rgb(var(--c)); --mdc-icon-size: 16px; transition: all .3s ease; }
+          .act .n { font-size: 12px; font-weight: 600; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .act .w { font-size: 10.5px; color: var(--secondary-text-color); line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .act.on { border-color: rgba(var(--c), .75);
             background: radial-gradient(120% 90% at 50% 100%, rgba(var(--c), .38), rgba(var(--c), 0) 75%), rgba(var(--c), .08); }
-          .act.on .ic { background: rgb(var(--c)); color: #fff; box-shadow: 0 0 0 4px rgba(var(--c), .18); animation: hs-pulse 1.8s ease-in-out infinite; }
+          .act.on .ic { background: rgb(var(--c)); color: #fff; box-shadow: 0 0 0 3px rgba(var(--c), .18); animation: hs-pulse 1.8s ease-in-out infinite; }
           .act.on .w { color: rgb(var(--c)); font-weight: 600; }
           .act.sent .ic { background: rgb(var(--c)); color: #fff; }
           /* icona animata quando il tasto e' acceso: termosifone che "scalda", razzo che vibra in partenza */
@@ -1850,7 +1850,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
             60% { transform: translate(-1px, -1px) rotate(-2deg); }
             80% { transform: translate(1px, 1px) rotate(2deg); }
           }
-          @keyframes hs-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(var(--c), .18); } 50% { box-shadow: 0 0 0 7px rgba(var(--c), .06); } }
+          @keyframes hs-pulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(var(--c), .18); } 50% { box-shadow: 0 0 0 5px rgba(var(--c), .06); } }
           .empty { position: relative; margin-top: 12px; font-size: 13px; color: var(--secondary-text-color); }
           /* tasto in basso a destra: gira la card (retro = stanze e condizionatori del boost) */
           .fliprow { position: relative; display: flex; justify-content: flex-end; margin: 6px -8px -10px 0; }
