@@ -15,7 +15,7 @@
  * © 2026 ilbagatta — SPDX-License-Identifier: GPL-3.0-or-later
  * https://github.com/ilbagatta/tado_heating_manager_cards
  */
-const THM_CARDS_VERSION = "2.28.0";
+const THM_CARDS_VERSION = "2.28.1";
 // Pagina dell'integrazione (per aggiungere le stanze): navigazione interna del frontend di HA.
 const THM_CONFIG_PATH = "/config/integrations/integration/tado_heating_manager";
 const thmOpenConfig = () => {
@@ -1896,12 +1896,9 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           ha-card.compact { padding: 0; }
           .chead { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 16px; min-height: 52px;
             box-sizing: border-box; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; outline: none;
-            border-radius: var(--ha-card-border-radius, 12px); transition: background-color .2s, box-shadow .2s, border-radius .2s; }
-          ha-card.open .chead { background: color-mix(in srgb, var(--primary-color) 12%, transparent); box-shadow: inset 4px 0 0 var(--primary-color);
-            border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+            border-radius: var(--ha-card-border-radius, 12px); }
           .chead:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }
           .cicon { flex: none; display: inline-flex; color: var(--primary-text-color); --mdc-icon-size: 24px; transition: color .4s ease; }
-          ha-card.open .chead .cicon { color: var(--primary-color); }
           ha-card.warm .chead .cicon { color: ${HS_ORANGE}; }
           ha-card.warm .chead .cicon ha-icon { animation: hs-flicker 1s ease-in-out infinite; transform-origin: 50% 90%; }
           .ctitle { flex: 1 1 auto; min-width: 0; font-size: 1.1em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1919,16 +1916,14 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           .chev { flex: none; width: 7px; height: 7px; margin: 0 6px 0 2px; opacity: .55;
             border-right: 2px solid var(--secondary-text-color); border-bottom: 2px solid var(--secondary-text-color);
             transform: rotate(-45deg); transition: transform .2s, opacity .2s; }
-          ha-card.open .chev { transform: rotate(45deg); opacity: 1; border-color: var(--primary-color); }
+          ha-card.open .chev { transform: rotate(45deg); opacity: 1; }
           .wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
           ha-card.open .wrap { grid-template-rows: 1fr; }
           .inner { min-height: 0; overflow: hidden; }
           ha-card.compact:not(.open) .inner { visibility: hidden; transition: visibility 0s .25s; }
-          .kids { position: relative; margin: 10px; padding: 10px; border-radius: calc(var(--ha-card-border-radius, 12px) - 2px);
-            background: color-mix(in srgb, var(--primary-color) 6%, transparent);
-            box-shadow: inset 3px 0 0 color-mix(in srgb, var(--primary-color) 45%, transparent); }
+          /* niente velo del colore principale: la card ha gia' i suoi arancio */
+          .kids { position: relative; padding: 4px 16px 16px; }
           .kids > .rooms { margin-top: 0; }
-          .kids > .fliprow { margin: 6px -4px -4px 0; }
           ha-card.compact.flipped > .chead, ha-card.compact.flipped .rooms, ha-card.compact.flipped .foot { display: none; }
           @keyframes hs-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
           @keyframes hs-flicker {
