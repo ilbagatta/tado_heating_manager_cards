@@ -15,7 +15,7 @@
  * © 2026 ilbagatta — SPDX-License-Identifier: GPL-3.0-or-later
  * https://github.com/ilbagatta/tado_heating_manager_cards
  */
-const THM_CARDS_VERSION = "2.28.2";
+const THM_CARDS_VERSION = "2.28.3";
 // Pagina dell'integrazione (per aggiungere le stanze): navigazione interna del frontend di HA.
 const THM_CONFIG_PATH = "/config/integrations/integration/tado_heating_manager";
 const thmOpenConfig = () => {
@@ -1822,8 +1822,9 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           .q { flex: 1; min-width: 0; }
           /* tasti in fondo: tutti su una riga, colorati ognuno col suo colore (--c = r,g,b) */
           .acts { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
-          .act { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0;
-            padding: 7px 6px 6px; border-radius: 12px; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
+          /* icona a sinistra, nome e stato accanto: tasto basso, su una riga */
+          .act { position: relative; display: flex; flex-direction: row; align-items: center; text-align: left; gap: 8px; min-width: 0;
+            padding: 6px 10px 6px 6px; border-radius: 12px; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
             background: rgba(128,128,128,.10); border: 1.5px solid transparent;
             transition: border-color .3s ease, background-color .2s ease, transform .1s ease; }
           /* spento: fondo neutro come i riquadri delle stanze, colore solo nell'icona; acceso: tutto colorato */
@@ -1832,6 +1833,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           .act:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
           .act .ic { width: 28px; height: 28px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
             background: rgba(var(--c), .22); color: rgb(var(--c)); --mdc-icon-size: 16px; transition: all .3s ease; }
+          .act .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
           .act .n { font-size: 12px; font-weight: 600; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .act .w { font-size: 10.5px; color: var(--secondary-text-color); line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .act.on { border-color: rgba(var(--c), .75);
@@ -2424,7 +2426,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           const when = on ? (until ? `fino alle ${until}` : "attivo") : st.state === "unavailable" ? "non disponibile" : hsAgo(st.state);
           return `<div class="act${on ? " on" : ""} a-${a.anim}" style="--c:${a.rgb}" data-press="${hsEsc(a.id)}"${on ? ' data-stop="1"' : ""} role="button" tabindex="0" title="${hsEsc(a.name)} · ${hsEsc(when)}${on ? " · tocca per fermare" : ""}">
               <div class="ic"><ha-icon icon="${hsEsc(st.attributes.icon || a.icon)}"></ha-icon></div>
-              <div class="n">${hsEsc(a.short)}</div><div class="w">${hsEsc(when)}</div></div>`;
+              <div class="tx"><div class="n">${hsEsc(a.short)}</div><div class="w">${hsEsc(when)}</div></div></div>`;
         });
         if (acts.length) foot.push(`<div class="acts">${acts.join("")}</div>`);
       }
