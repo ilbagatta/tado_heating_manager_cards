@@ -15,7 +15,7 @@
  * © 2026 ilbagatta — SPDX-License-Identifier: GPL-3.0-or-later
  * https://github.com/ilbagatta/tado_heating_manager_cards
  */
-const THM_CARDS_VERSION = "2.28.4";
+const THM_CARDS_VERSION = "2.28.5";
 // Pagina dell'integrazione (per aggiungere le stanze): navigazione interna del frontend di HA.
 const THM_CONFIG_PATH = "/config/integrations/integration/tado_heating_manager";
 const thmOpenConfig = () => {
@@ -1855,9 +1855,12 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           }
           @keyframes hs-pulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(var(--c), .18); } 50% { box-shadow: 0 0 0 5px rgba(var(--c), .06); } }
           .empty { position: relative; margin-top: 12px; font-size: 13px; color: var(--secondary-text-color); }
-          /* tasto in basso a destra: gira la card (retro = stanze e condizionatori del boost) */
-          .fliprow { position: relative; display: flex; justify-content: flex-end; margin: 6px -8px -10px 0; }
-          .fliprow[hidden] { display: none; }
+          /* riga in fondo: quota Tado a sinistra, tasto che gira la card a destra (retro = stanze e condizionatori del boost) */
+          .fliprow { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 10px -8px -10px 0; }
+          .fliprow[hidden], .flipb[hidden], .fq:empty { display: none; }
+          .fq { flex: 1; min-width: 0; display: flex; }
+          .fq .line { flex: 1; }
+          ha-card.flipped .fq { display: none; }
           .flipb { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
             cursor: pointer; color: var(--secondary-text-color); --mdc-icon-size: 18px; -webkit-tap-highlight-color: transparent;
             transition: background .2s ease, color .2s ease; }
@@ -1949,7 +1952,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
             <div class="rooms"></div>
             <div class="foot"></div>
             <div class="back"></div>
-            <div class="fliprow" hidden><div class="flipb" data-flip role="button" tabindex="0"><ha-icon></ha-icon></div></div>
+            <div class="fliprow" hidden><div class="fq"></div><div class="flipb" data-flip role="button" tabindex="0"><ha-icon></ha-icon></div></div>
           </div></div></div>
         </ha-card>` : `<ha-card>
           <div class="head">
@@ -1961,11 +1964,11 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           <div class="rooms"></div>
           <div class="foot"></div>
           <div class="back"></div>
-          <div class="fliprow" hidden><div class="flipb" data-flip role="button" tabindex="0"><ha-icon></ha-icon></div></div>
+          <div class="fliprow" hidden><div class="fq"></div><div class="flipb" data-flip role="button" tabindex="0"><ha-icon></ha-icon></div></div>
         </ha-card>`}
         <div class="rads"></div>`;
       const $ = (q) => this.shadowRoot.querySelector(q);
-      this._el = { card: $("ha-card"), title: $(".title"), sub: $(".sub"), avg: $(".avg .v"), avgWrap: $(".avg"), rooms: $(".rooms"), foot: $(".foot"), rads: $(".rads"), off: $(".offb"), back: $(".back"), flipRow: $(".fliprow"), flip: $(".flipb"), head: $(".chead"), badges: $(".badges") };
+      this._el = { card: $("ha-card"), title: $(".title"), sub: $(".sub"), avg: $(".avg .v"), avgWrap: $(".avg"), rooms: $(".rooms"), foot: $(".foot"), rads: $(".rads"), off: $(".offb"), back: $(".back"), flipRow: $(".fliprow"), flip: $(".flipb"), fq: $(".fq"), head: $(".chead"), badges: $(".badges") };
       this._flipped = false;
       this._pick = {};
       // le card nascoste vecchie (setConfig rifatto) non servono piu'
@@ -2401,6 +2404,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
         foot.push(`<div class="plan" data-pop="planner" tabindex="0" role="button"><div class="line"><ha-icon icon="mdi:calendar-clock"></ha-icon><span class="t">${head}</span>
           <span class="pill ${hubOn ? "on" : ""}">${hubOn ? "Programmi attivi" : "Programmi spenti"}</span></div>${rows.join("")}</div>`);
       }
+      let quota = "";
       if (this._config.show_quota) {
         const q = (k) => this._st(this._quotaIds[k]);
         const pct = hsNum(q("quota_percent") && q("quota_percent").state);
@@ -2410,9 +2414,9 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           const rem = hsNum(q("quota_remaining") && q("quota_remaining").state);
           const reset = q("quota_reset") ? hsTime(q("quota_reset").state) : "";
           const parts = [rem !== null ? `${rem} residue` : "", reset ? `reset ${reset}` : ""].filter(Boolean).join(" · ");
-          foot.push(`<div class="line" data-pop="quota" tabindex="0" role="button"><ha-icon icon="mdi:api" style="color:${color}"></ha-icon>
+          quota = `<div class="line" data-pop="quota" tabindex="0" role="button"><ha-icon icon="mdi:api" style="color:${color}"></ha-icon>
             <div class="q"><div style="display:flex;gap:8px"><span class="t">Quota Tado <b>${pct.toFixed(0)}%</b></span><span>${hsEsc(parts)}</span></div>
-            <div class="bar"><div style="width:${Math.min(100, Math.max(0, pct))}%;background:${color}"></div></div></div></div>`);
+            <div class="bar"><div style="width:${Math.min(100, Math.max(0, pct))}%;background:${color}"></div></div></div></div>`;
         }
       }
       if (this._config.show_actions) {
@@ -2440,7 +2444,10 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
         e.card.classList.remove("flipped");
         e.card.style.minHeight = "";
       }
-      e.flipRow.hidden = !canFlip;
+      // quota sulla riga del tasto, allineata al bordo sinistro
+      e.fq.innerHTML = quota;
+      e.flip.hidden = !canFlip;
+      e.flipRow.hidden = !canFlip && !quota;
       e.flip.title = this._flipped ? "Fatto: torna al riepilogo" : "Stanze e condizionatori di boost e super boost";
       e.flip.querySelector("ha-icon").setAttribute("icon", this._flipped ? "mdi:check" : "mdi:tune-variant");
       if (this._flipped) this._renderBack();
