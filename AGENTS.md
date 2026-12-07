@@ -73,3 +73,10 @@ dell'utente e, per ora, l'idea del sensore delle ore nell'integrazione (vedi sot
 `heating-hours-card` (ore dei termosifoni oggi/7/30 giorni, pensata per lo smartphone) e' stata pubblicata in 2.2.0 e
 tolta in 2.3.0 (leggeva i sensori `*_riepilogo_ore` del package); sostituita da `heating-usage-card` (2.15.0), che non ha bisogno di sensori. Il codice e' nel commit
 0c474ea (`git show 0c474ea:dist/tado-heating-manager-cards.js`, blocco `heating-hours-card.js`).
+
+## Promemoria (tutti gli agenti)
+
+Valgono per Claude, Codex e qualunque altro agente (prima erano solo in `CLAUDE.md`).
+
+- Rispondi in italiano, in breve.
+- Non scrivere sugli HA reali senza conferma esplicita dell'utente.
