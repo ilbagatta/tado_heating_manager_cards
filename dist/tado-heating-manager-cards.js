@@ -15,7 +15,7 @@
  * © 2026 ilbagatta — SPDX-License-Identifier: GPL-3.0-or-later
  * https://github.com/ilbagatta/tado_heating_manager_cards
  */
-const THM_CARDS_VERSION = "2.27.0";
+const THM_CARDS_VERSION = "2.28.0";
 // Pagina dell'integrazione (per aggiungere le stanze): navigazione interna del frontend di HA.
 const THM_CONFIG_PATH = "/config/integrations/integration/tado_heating_manager";
 const thmOpenConfig = () => {
@@ -1559,6 +1559,8 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
    *                                      # (con il tasto in basso a destra la card si gira: stanze e condizionatori
    *                                      #  di boost e super boost, servizio set_boost_targets)
    *       exclude: [climate.xxx]         # facoltativo
+   *       compact: true                  # facoltativo: parte chiusa (riga con icona, titolo e badge, come la
+   *                                      # growbox-summary-card); un tocco sull'intestazione la apre e la richiude
    */
   const HS_ORANGE = "#ff8a3d";
   const HS_GREEN = "#4caf50";
@@ -1644,6 +1646,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
       this._flipped = false; // retro: stanze e condizionatori del boost
       this._pick = {}; // boost|super|acs -> { list, t } scelta inviata, non ancora confermata
       this._tpend = {}; // campo della temperatura -> { v, t, timer } valore scelto, non ancora confermato
+      this._open = false; // compact: riparte sempre chiusa
     }
 
     connectedCallback() {
@@ -1666,7 +1669,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
     }
 
     getCardSize() {
-      return 4;
+      return this._config && this._config.compact && !this._open ? 1 : 4;
     }
 
     getGridOptions() {
@@ -1692,12 +1695,13 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
               { name: "show_quota", selector: { boolean: {} } },
               { name: "show_turn_off", selector: { boolean: {} } },
               { name: "show_actions", selector: { boolean: {} } },
+              { name: "compact", selector: { boolean: {} } },
             ],
           },
           { name: "exclude", selector: { entity: { domain: "climate", multiple: true } } },
         ],
         computeLabel: (s) =>
-          ({ title: "Titolo", columns: "Colonne delle stanze", show_planner: "Prossimo cambio", show_quota: "Quota Tado", show_turn_off: "Tasto spegni tutti", show_actions: "Tasti Boost / Super boost", exclude: "Stanze da non mostrare" }[s.name] || s.name),
+          ({ title: "Titolo", columns: "Colonne delle stanze", compact: "Compatta (si apre al tocco)", show_planner: "Prossimo cambio", show_quota: "Quota Tado", show_turn_off: "Tasto spegni tutti", show_actions: "Tasti Boost / Super boost", exclude: "Stanze da non mostrare" }[s.name] || s.name),
       };
     }
 
@@ -1888,6 +1892,44 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           .sb:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
           .sb.dis { opacity: .35; pointer-events: none; }
           .bnote { font-size: 11.5px; color: var(--secondary-text-color); margin-top: 6px; }
+          /* compact: intestazione come la growbox-summary-card (baga-heading-card), un tocco apre il resto */
+          ha-card.compact { padding: 0; }
+          .chead { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 16px; min-height: 52px;
+            box-sizing: border-box; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; outline: none;
+            border-radius: var(--ha-card-border-radius, 12px); transition: background-color .2s, box-shadow .2s, border-radius .2s; }
+          ha-card.open .chead { background: color-mix(in srgb, var(--primary-color) 12%, transparent); box-shadow: inset 4px 0 0 var(--primary-color);
+            border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+          .chead:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }
+          .cicon { flex: none; display: inline-flex; color: var(--primary-text-color); --mdc-icon-size: 24px; transition: color .4s ease; }
+          ha-card.open .chead .cicon { color: var(--primary-color); }
+          ha-card.warm .chead .cicon { color: ${HS_ORANGE}; }
+          ha-card.warm .chead .cicon ha-icon { animation: hs-flicker 1s ease-in-out infinite; transform-origin: 50% 90%; }
+          .ctitle { flex: 1 1 auto; min-width: 0; font-size: 1.1em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; flex: 0 1 auto; }
+          .badge { --tone: var(--secondary-text-color); height: 26px; min-width: 26px; padding: 0 8px 0 6px; box-sizing: border-box;
+            border-radius: 13px; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--tone);
+            background: color-mix(in srgb, var(--tone) 14%, transparent); font-size: .8em; font-weight: 600; line-height: 1;
+            font-variant-numeric: tabular-nums; white-space: nowrap; }
+          .badge ha-icon { --mdc-icon-size: 16px; display: inline-flex; }
+          .badge.tm { --tone: var(--primary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent); }
+          .badge.off { opacity: .6; background: color-mix(in srgb, var(--tone) 8%, transparent); }
+          .badge.hot ha-icon { animation: hs-flicker .9s ease-in-out infinite; transform-origin: 50% 90%; }
+          .badge.fan ha-icon { animation: hs-spin 1.2s linear infinite; }
+          .chead.arming .badges { display: none; }
+          .chev { flex: none; width: 7px; height: 7px; margin: 0 6px 0 2px; opacity: .55;
+            border-right: 2px solid var(--secondary-text-color); border-bottom: 2px solid var(--secondary-text-color);
+            transform: rotate(-45deg); transition: transform .2s, opacity .2s; }
+          ha-card.open .chev { transform: rotate(45deg); opacity: 1; border-color: var(--primary-color); }
+          .wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+          ha-card.open .wrap { grid-template-rows: 1fr; }
+          .inner { min-height: 0; overflow: hidden; }
+          ha-card.compact:not(.open) .inner { visibility: hidden; transition: visibility 0s .25s; }
+          .kids { position: relative; margin: 10px; padding: 10px; border-radius: calc(var(--ha-card-border-radius, 12px) - 2px);
+            background: color-mix(in srgb, var(--primary-color) 6%, transparent);
+            box-shadow: inset 3px 0 0 color-mix(in srgb, var(--primary-color) 45%, transparent); }
+          .kids > .rooms { margin-top: 0; }
+          .kids > .fliprow { margin: 6px -4px -4px 0; }
+          ha-card.compact.flipped > .chead, ha-card.compact.flipped .rooms, ha-card.compact.flipped .foot { display: none; }
           @keyframes hs-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
           @keyframes hs-flicker {
             0%, 100% { transform: scale(1, 1) rotate(0deg); }
@@ -1897,7 +1939,21 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           }
           @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
         </style>
-        <ha-card>
+        ${this._config.compact ? `<ha-card class="compact">
+          <div class="chead" data-toggle role="button" tabindex="0" aria-expanded="false">
+            <span class="cicon"><ha-icon icon="mdi:fire"></ha-icon></span>
+            <div class="ctitle title"></div>
+            <div class="badges"></div>
+            <div class="offb" data-off role="button" tabindex="0" title="Spegni tutti i termosifoni"><ha-icon icon="mdi:power"></ha-icon><span></span></div>
+            <div class="chev"></div>
+          </div>
+          <div class="wrap"><div class="inner"><div class="kids">
+            <div class="rooms"></div>
+            <div class="foot"></div>
+            <div class="back"></div>
+            <div class="fliprow" hidden><div class="flipb" data-flip role="button" tabindex="0"><ha-icon></ha-icon></div></div>
+          </div></div></div>
+        </ha-card>` : `<ha-card>
           <div class="head">
             <div class="hicon"><ha-icon icon="mdi:fire"></ha-icon></div>
             <div class="htxt"><div class="title"></div><div class="sub"></div></div>
@@ -1908,10 +1964,10 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
           <div class="foot"></div>
           <div class="back"></div>
           <div class="fliprow" hidden><div class="flipb" data-flip role="button" tabindex="0"><ha-icon></ha-icon></div></div>
-        </ha-card>
+        </ha-card>`}
         <div class="rads"></div>`;
       const $ = (q) => this.shadowRoot.querySelector(q);
-      this._el = { card: $("ha-card"), title: $(".title"), sub: $(".sub"), avg: $(".avg .v"), avgWrap: $(".avg"), rooms: $(".rooms"), foot: $(".foot"), rads: $(".rads"), off: $(".offb"), back: $(".back"), flipRow: $(".fliprow"), flip: $(".flipb") };
+      this._el = { card: $("ha-card"), title: $(".title"), sub: $(".sub"), avg: $(".avg .v"), avgWrap: $(".avg"), rooms: $(".rooms"), foot: $(".foot"), rads: $(".rads"), off: $(".offb"), back: $(".back"), flipRow: $(".fliprow"), flip: $(".flipb"), head: $(".chead"), badges: $(".badges") };
       this._flipped = false;
       this._pick = {};
       // le card nascoste vecchie (setConfig rifatto) non servono piu'
@@ -1925,6 +1981,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
         const flip = ev.target.closest("[data-flip]");
         const pick = ev.target.closest("[data-pick]");
         const temp = ev.target.closest("[data-temp]");
+        const toggle = ev.target.closest("[data-toggle]");
         if (flip) this._flip();
         else if (temp) this._tempTap(temp.dataset.temp, Number(temp.dataset.d));
         else if (pick) this._pickTap(pick.dataset.pick, pick.dataset.id);
@@ -1932,6 +1989,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
         else if (press) this._press(press);
         else if (room) this._openRoom(room.dataset.room);
         else if (pop) this._openPop(pop.dataset.pop);
+        else if (toggle) this._toggle();
         else return false;
         return true;
       };
@@ -1939,6 +1997,36 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
       this._el.card.addEventListener("keydown", (ev) => {
         if ((ev.key === "Enter" || ev.key === " ") && go(ev)) ev.preventDefault();
       });
+      this._applyOpen();
+    }
+
+    // compact: apre / chiude il corpo (rooms, fondo, retro)
+    _toggle() {
+      this._open = !this._open;
+      this._applyOpen();
+    }
+
+    _applyOpen() {
+      const e = this._el;
+      if (!e || !e.head) return;
+      e.card.classList.toggle("open", this._open);
+      e.head.setAttribute("aria-expanded", String(this._open));
+    }
+
+    // compact: badge dell'intestazione (boost, in riscaldamento, ventole, accesi, media)
+    _badgesHtml(rooms, on, heating, fansOn, avg) {
+      const out = [];
+      const act = this._st(HS_BOOST_ACTIVE);
+      if (act && act.state === "on") {
+        const a = HS_ACTIONS.find((x) => x.super === !!act.attributes.super) || HS_ACTIONS[0];
+        const until = hsTime(act.attributes.until);
+        out.push(`<div class="badge" style="--tone:rgb(${a.rgb})" title="${hsEsc(a.name)}${until ? ` fino alle ${until}` : ""}"><ha-icon icon="${a.icon}"></ha-icon></div>`);
+      }
+      if (heating) out.push(`<div class="badge hot" style="--tone:${HS_ORANGE}" title="In riscaldamento"><ha-icon icon="mdi:fire"></ha-icon><span>${heating}</span></div>`);
+      if (fansOn) out.push(`<div class="badge fan" style="--tone:#29b6f6" title="Ventole accese"><ha-icon icon="mdi:fan"></ha-icon><span>${fansOn}</span></div>`);
+      if (rooms.length) out.push(`<div class="badge${on ? "" : " off"}" title="Termosifoni accesi"><ha-icon icon="${on ? "mdi:radiator" : "mdi:radiator-off"}"></ha-icon><span>${on}/${rooms.length}</span></div>`);
+      if (avg !== null) out.push(`<div class="badge tm" title="Temperatura media"><ha-icon icon="mdi:thermometer"></ha-icon><span>${avg.toFixed(1)}°</span></div>`);
+      return out.join("");
     }
 
     // Boost / Super boost: un tocco preme il pulsante dell'integrazione; sul boost in corso lo ferma
@@ -2275,17 +2363,18 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
       e.card.classList.toggle("warm", heating > 0);
       e.rooms.classList.toggle("c2", thmColumns(this._config.columns) === 2);
       e.title.textContent = this._config.title || "Riscaldamento";
-      e.sub.textContent = !rooms.length
+      const fansOn = rooms.filter((x) => x.fan === "on").length;
+      if (e.badges) e.badges.innerHTML = this._badgesHtml(rooms, on, heating, fansOn, avg);
+      if (e.sub) e.sub.textContent = !rooms.length
         ? "Nessun termosifone"
         : heating
           ? `${heating} in riscaldamento · ${on}/${rooms.length} accesi`
           : on
             ? `${on}/${rooms.length} accesi · temperatura raggiunta`
             : "Tutti spenti";
-      const fansOn = rooms.filter((x) => x.fan === "on").length;
-      if (fansOn) e.sub.textContent += fansOn === 1 ? " · 1 ventola" : ` · ${fansOn} ventole`;
-      e.avgWrap.style.display = avg === null ? "none" : "";
-      e.avg.innerHTML = avg === null ? "" : `${avg.toFixed(1)}<small>°</small>`;
+      if (e.sub && fansOn) e.sub.textContent += fansOn === 1 ? " · 1 ventola" : ` · ${fansOn} ventole`;
+      if (e.avgWrap) e.avgWrap.style.display = avg === null ? "none" : "";
+      if (e.avg) e.avg.innerHTML = avg === null ? "" : `${avg.toFixed(1)}<small>°</small>`;
 
       e.rooms.innerHTML = rooms.length
         ? rooms.map((x) => this._tileHtml(x)).join("")
@@ -2405,7 +2494,7 @@ console.info(`%c TADO-HEATING-MANAGER-CARDS %c ${THM_CARDS_VERSION} `, "color:#f
     }
 
     getCardSize() {
-      return 6;
+      return this._config && this._config.compact && !this._open ? 1 : 6;
     }
 
     _build() {

@@ -42,7 +42,7 @@ altrimenti il file viene caricato due volte (resta attivo il primo).
 
 1. Copia `dist/tado-heating-manager-cards.js` in `/config/www/`.
 2. **Impostazioni → Dashboard → ⋮ → Risorse → Aggiungi risorsa**:
-   - URL: `/local/tado-heating-manager-cards.js?v=2.27.0`
+   - URL: `/local/tado-heating-manager-cards.js?v=2.28.0`
    - Tipo: **Modulo JavaScript**
 
    (Se il menu Risorse non si vede: attiva la *Modalita' avanzata* nel profilo utente.)
@@ -118,9 +118,14 @@ show_planner: true              # facoltativo: prossimo cambio e stato dei progr
 show_quota: true                # facoltativo: barra della quota (solo se ci sono i sensori)
 show_turn_off: true             # facoltativo: tasto "spegni tutti" (button.hp_all_turn_off)
 show_actions: true              # facoltativo: tasti "Boost" e "Super boost"
+compact: false                  # facoltativo: parte chiusa, si apre al tocco
 exclude:                        # facoltativo
   - climate.termo_bagno
 ```
+
+Con `compact: true` la card parte chiusa: una riga con icona, titolo, badge (boost in corso, termosifoni che
+scaldano, ventole, accesi, media) e tasto "spegni tutti". Un tocco sull'intestazione la apre e la richiude; riparte
+sempre chiusa. Vale anche per `heating-summary-editable-card`.
 
 Una tessera per stanza (temperatura del termometro e, in piccolo, della valvola e l'offset, obiettivo o "spento", ventola se impostata nella stanza), quanti
 sono accesi, le ventole accese e la media; sotto, i prossimi cambi di tutte le stanze raggruppati per ora (fino a 4
